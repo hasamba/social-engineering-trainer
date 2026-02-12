@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Engineering Awareness Trainer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #1a1a1a;
+            --surface-bg: #2a2a2a;
+            --accent-cyan: #00ffff;
+            --accent-blue: #0080ff;
+            --danger-red: #ff3366;
+            --success-green: #00ff88;
+            --warning-amber: #ffaa00;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #808080;
+            --border-color: #404040;
+            --glow-cyan: 0 0 20px rgba(0, 255, 255, 0.3);
+            --glow-red: 0 0 20px rgba(255, 51, 102, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 128, 255, 0.1) 0%, transparent 50%),
+                linear-gradient(45deg, transparent 49%, rgba(0, 255, 255, 0.02) 50%, transparent 51%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideInFromTop 0.8s ease-out;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: var(--glow-cyan);
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .section {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .section:hover::before {
+            opacity: 1;
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            background: var(--surface-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '▶';
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        .section-content {
+            padding: 2rem;
+        }
+
+        .difficulty-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .difficulty-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .difficulty-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .difficulty-card:hover::before {
+            left: 100%;
+        }
+
+        .difficulty-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+            transform: translateY(-2px);
+        }
+
+        .difficulty-card.selected {
+            border-color: var(--accent-blue);
+            box-shadow: var(--glow-cyan);
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .difficulty-name {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .difficulty-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .scenario-card {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .scenario-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 128, 255, 0.2);
+        }
+
+        .scenario-type {
+            display: inline-block;
+            background: var(--accent-blue);
+            color: var(--primary-bg);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .scenario-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .scenario-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .training-interface {
+            display: none;
+        }
+
+        .training-interface.active {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .scenario-display {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .email-interface {
+            background: #f8f9fa;
+            color: #333;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .email-header {
+            background: #e9ecef;
+            padding: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .email-field {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .email-field strong {
+            color: #495057;
+        }
+
+        .email-body {
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .choices {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .choice-button {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .choice-button:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .choice-button.correct {
+            border-color: var(--success-green);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .choice-button.incorrect {
+            border-color: var(--danger-red);
+            background: rgba(255, 51, 102, 0.1);
+        }
+
+        .feedback {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--surface-bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 2rem;
+            background: var(--surface-bg);
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .score-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            text-shadow: var(--glow-cyan);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-blue));
+            border: none;
+            border-radius: 6px;
+            padding: 0.8rem 1.5rem;
+            color: var(--primary-bg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.3);
+        }
+
+        .progress-bar {
+            background: var(--border-color);
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .red-flags {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid var(--danger-red);
+            border-radius: 6px;
+        }
+
+        .red-flag-item {
+            margin: 0.5rem 0;
+            color: var(--danger-red);
+            font-weight: 500;
+        }
+
+        .red-flag-item::before {
+            content: '🚩 ';
+            margin-right: 0.5rem;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: var(--text-tertiary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @keyframes slideInFromTop {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .difficulty-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .scenario-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">SE TRAINER</h1>
+            <p class="subtitle">Social Engineering Awareness Training System</p>
+        </header>
+
+        <div id="main-menu" class="main-interface">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Select Difficulty Level</h2>
+                </div>
+                <div class="section-content">
+                    <div class="difficulty-selector">
+                        <div class="difficulty-card" data-level="beginner">
+                            <div class="difficulty-name">ROOKIE</div>
+                            <div class="difficulty-description">Basic social engineering awareness. Obvious red flags and simple attacks.</div>
+                        </div>
+                        <div class="difficulty-card" data-level="intermediate">
+                            <div class="difficulty-name">ANALYST</div>
+                            <div class="difficulty-description">Moderate complexity attacks. Multiple red flags requiring careful analysis.</div>
+                        </div>
+                        <div class="difficulty-card" data-level="expert">
+                            <div class="difficulty-name">EXPERT</div>
+                            <div class="difficulty-description">Advanced attacks. Subtle manipulation techniques and sophisticated pretexting.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Choose Training Scenario</h2>
+                </div>
+                <div class="section-content">
+                    <div class="scenario-grid" id="scenario-grid">
+                        <!-- Scenarios will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="score-display">
+                <div class="score-number" id="total-score">0</div>
+                <div>Total Training Score</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="overall-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="training-interface" class="training-interface">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title" id="scenario-title">Email Analysis</h2>
+                    <button class="btn" onclick="returnToMenu()" style="float: right;">Return to Menu</button>
+                </div>
+                <div class="section-content">
+                    <div class="scenario-display" id="scenario-display">
+                        <!-- Scenario content will be populated here -->
+                    </div>
+                    
+                    <div class="choices" id="choices">
+                        <!-- Choices will be populated here -->
+                    </div>
+
+                    <div id="feedback" class="feedback" style="display: none;">
+                        <!-- Feedback will be shown here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <p>&copy; 2026 Social Engineering Awareness Trainer. All rights reserved to Yaniv Radunsky.</p>
+        </div>
+    </div>
+
+    <script>
+        // Training data and scenarios
+        const scenarios = {
+            beginner: [
+                {
+                    id: 'email_phishing_1',
+                    type: 'Email Phishing',
+                    title: 'Urgent Account Verification',
+                    content: {
+                        type: 'email',
+                        from: 'security@bankofsecure.com',
+                        to: 'you@company.com',
+                        subject: 'URGENT: Account Suspended - Verify Immediately',
+                        body: `Dear Valued Customer,
+
+Your account has been temporarily suspended due to suspicious activity. We need you to verify your identity immediately to restore access.
+
+Click here to verify your account: http://bankofsecure-verification.net/verify
+
+If you don't verify within 24 hours, your account will be permanently closed.
+
+Thank you,
+Bank of Secure Security Team
+
+This is an automated message, please do not reply.`
+                    },
+                    choices: [
+                        { text: "Click the link to verify my account immediately", correct: false },
+                        { text: "Call the bank using the number on my card to verify", correct: true },
+                        { text: "Reply to the email asking for more information", correct: false },
+                        { text: "Forward the email to friends to warn them", correct: false }
+                    ],
+                    feedback: {
+                        correct: "Excellent! Always verify suspicious emails by contacting the organization directly using official contact information, never through links or numbers provided in the email.",
+                        incorrect: "This email contains several red flags: urgent language, suspicious URL domain, and asking for immediate action. Always verify through official channels."
+                    },
+                    redFlags: [
+                        "Urgent language creating pressure",
+                        "Suspicious domain (bankofsecure-verification.net vs official bank domain)",
+                        "Generic greeting instead of personal name",
+                        "Threat of account closure",
+                        "Unsolicited link asking for verification"
+                    ]
+                },
+                {
+                    id: 'phone_vishing_1',
+                    type: 'Voice Phishing',
+                    title: 'IT Support Scam Call',
+                    content: {
+                        type: 'transcript',
+                        scenario: 'You receive a phone call',
+                        caller: 'IT Support',
+                        transcript: `"Hello, this is Mike from your company's IT support. We've detected a virus on your computer that's compromising our entire network. I need you to give me remote access to your machine right now so I can fix it before it spreads to other computers. This is extremely urgent - can you please download TeamViewer and give me the access code?"`
+                    },
+                    choices: [
+                        { text: "Download TeamViewer and provide the access code immediately", correct: false },
+                        { text: "Hang up and call IT support through official company directory", correct: true },
+                        { text: "Ask for the caller's employee ID and callback number", correct: false },
+                        { text: "Tell them you'll restart your computer first", correct: false }
+                    ],
+                    feedback: {
+                        correct: "Perfect! Always verify unexpected IT requests through official channels. Real IT departments have established procedures and won't demand immediate remote access.",
+                        incorrect: "This is a classic vishing attack. Real IT support follows proper procedures and doesn't create artificial urgency for remote access."
+                    },
+                    redFlags: [
+                        "Unsolicited call claiming urgent computer problem",
+                        "Immediate demand for remote access",
+                        "Creating artificial time pressure",
+                        "No verification of caller identity",
+                        "Bypassing normal IT procedures"
+                    ]
+                }
+            ],
+            intermediate: [
+                {
+                    id: 'email_spear_1',
+                    type: 'Spear Phishing',
+                    title: 'LinkedIn Connection Request',
+                    content: {
+                        type: 'email',
+                        from: 'Sarah Johnson <sarah.johnson@techconsulting.biz>',
+                        to: 'you@company.com',
+                        subject: 'LinkedIn Connection + Exciting Opportunity',
+                        body: `Hi there,
+
+I noticed your excellent work at ${Math.random() > 0.5 ? 'your company' : 'TechCorp'} and would love to connect on LinkedIn. I'm a senior consultant at Tech Consulting Solutions and we're working on a project that could be perfect for someone with your expertise.
+
+I've attached a brief overview of the opportunity. Would you be interested in a quick call this week to discuss?
+
+Looking forward to connecting!
+
+Sarah Johnson
+Senior Consultant, Tech Consulting Solutions
+LinkedIn: linkedin.com/in/sarahjohnson-tech
+Mobile: (555) 123-4567
+
+P.S. - I saw your recent post about cybersecurity trends - brilliant insights!`
+                    },
+                    choices: [
+                        { text: "Open the attachment to learn about the opportunity", correct: false },
+                        { text: "Search for Sarah Johnson on LinkedIn first to verify her identity", correct: true },
+                        { text: "Reply immediately expressing interest", correct: false },
+                        { text: "Call the provided phone number to verify", correct: false }
+                    ],
+                    feedback: {
+                        correct: "Smart approach! Always verify the sender's identity through independent channels before engaging with unsolicited business opportunities.",
+                        incorrect: "This appears professional but contains red flags. The sender knows just enough to seem legitimate but lacks specific details that a real connection would have."
+                    },
+                    redFlags: [
+                        "Generic compliments without specific details",
+                        "Unsolicited job opportunity with attachment",
+                        "Vague references to your work",
+                        "Pressuring for quick response",
+                        "Contact details that can't be verified independently"
+                    ]
+                }
+            ],
+            expert: [
+                {
+                    id: 'pretexting_1',
+                    type: 'Advanced Pretexting',
+                    title: 'Supply Chain Research Call',
+                    content: {
+                        type: 'transcript',
+                        scenario: 'You receive a professional phone call',
+                        caller: 'Market Research Analyst',
+                        transcript: `"Good morning! This is Jennifer Martinez from Global Supply Chain Analytics. We're conducting a confidential study for the Department of Commerce on supply chain resilience in your industry sector. Your company was selected based on your excellent reputation for operational excellence. 
+
+The survey takes just 10 minutes and participating companies receive our $2,500 industry benchmark report for free. I just need to verify some basic information about your vendor relationships and backup suppliers to ensure our data accuracy. This information helps shape federal policy recommendations.
+
+Can you confirm who your primary cloud infrastructure provider is and whether you have backup arrangements in place?"`
+                    },
+                    choices: [
+                        { text: "Provide the requested information since it's for government research", correct: false },
+                        { text: "Ask for written authorization and verify through official DOC channels", correct: true },
+                        { text: "Offer to have them speak with your supply chain manager instead", correct: false },
+                        { text: "Politely decline and ask to be removed from their list", correct: false }
+                    ],
+                    feedback: {
+                        correct: "Excellent critical thinking! Sophisticated attackers use official-sounding justifications and valuable incentives to extract sensitive business information. Always verify through independent channels.",
+                        incorrect: "This is an advanced pretexting attack using authority (government), incentive (valuable report), and seemingly reasonable information requests to extract sensitive data about your infrastructure."
+                    },
+                    redFlags: [
+                        "Unsolicited call requesting sensitive business information",
+                        "Claims of government affiliation without verification",
+                        "Valuable incentive offered for participation",
+                        "Urgency implied but not explicitly stated",
+                        "Requests specific infrastructure details",
+                        "Professional presentation masking information gathering"
+                    ]
+                }
+            ]
+        };
+
+        // Game state
+        let currentLevel = 'beginner';
+        let totalScore = 0;
+        let completedScenarios = [];
+        let currentScenario = null;
+
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            loadGameState();
+            setupDifficultySelection();
+            updateScenarioGrid();
+            updateScoreDisplay();
+        });
+
+        // Difficulty selection
+        function setupDifficultySelection() {
+            const cards = document.querySelectorAll('.difficulty-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    cards.forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    currentLevel = this.dataset.level;
+                    updateScenarioGrid();
+                    saveGameState();
+                });
+            });
+        }
+
+        // Update scenario grid based on difficulty
+        function updateScenarioGrid() {
+            const grid = document.getElementById('scenario-grid');
+            const levelScenarios = scenarios[currentLevel] || [];
+            
+            grid.innerHTML = '';
+            
+            levelScenarios.forEach(scenario => {
+                const completed = completedScenarios.includes(scenario.id);
+                const card = document.createElement('div');
+                card.className = 'scenario-card' + (completed ? ' completed' : '');
+                card.innerHTML = `
+                    <div class="scenario-type">${scenario.type}</div>
+                    <div class="scenario-title">${scenario.title}</div>
+                    <div class="scenario-description">
+                        ${completed ? '✓ Completed' : 'Click to start training scenario'}
+                    </div>
+                `;
+                card.addEventListener('click', () => startScenario(scenario));
+                grid.appendChild(card);
+            });
+        }
+
+        // Start a training scenario
+        function startScenario(scenario) {
+            currentScenario = scenario;
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('training-interface').classList.add('active');
+            document.getElementById('scenario-title').textContent = scenario.type + ': ' + scenario.title;
+            
+            displayScenario(scenario);
+            displayChoices(scenario);
+        }
+
+        // Display scenario content
+        function displayScenario(scenario) {
+            const display = document.getElementById('scenario-display');
+            
+            if (scenario.content.type === 'email') {
+                display.innerHTML = `
+                    <div class="email-interface">
+                        <div class="email-header">
+                            <div class="email-field"><strong>From:</strong> ${scenario.content.from}</div>
+                            <div class="email-field"><strong>To:</strong> ${scenario.content.to}</div>
+                            <div class="email-field"><strong>Subject:</strong> ${scenario.content.subject}</div>
+                        </div>
+                        <div class="email-body">
+                            ${scenario.content.body.replace(/\n/g, '<br>')}
+                        </div>
+                    </div>
+                `;
+            } else if (scenario.content.type === 'transcript') {
+                display.innerHTML = `
+                    <div class="call-interface">
+                        <h3>📞 ${scenario.content.scenario}</h3>
+                        <p><strong>Caller identifies as:</strong> ${scenario.content.caller}</p>
+                        <div class="transcript">
+                            <p><em>"${scenario.content.transcript}"</em></p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Display choices
+        function displayChoices(scenario) {
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '';
+            
+            scenario.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-button';
+                button.textContent = choice.text;
+                button.addEventListener('click', () => selectChoice(choice, button, scenario));
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        // Handle choice selection
+        function selectChoice(choice, button, scenario) {
+            // Disable all buttons
+            document.querySelectorAll('.choice-button').forEach(btn => {
+                btn.disabled = true;
+                if (btn === button) {
+                    btn.classList.add(choice.correct ? 'correct' : 'incorrect');
+                }
+            });
+
+            // Show feedback
+            showFeedback(choice, scenario);
+            
+            // Update score
+            if (choice.correct) {
+                const points = currentLevel === 'expert' ? 15 : (currentLevel === 'intermediate' ? 10 : 5);
+                totalScore += points;
+                
+                // Mark scenario as completed
+                if (!completedScenarios.includes(scenario.id)) {
+                    completedScenarios.push(scenario.id);
+                }
+            }
+            
+            updateScoreDisplay();
+            saveGameState();
+        }
+
+        // Show feedback
+        function showFeedback(choice, scenario) {
+            const feedback = document.getElementById('feedback');
+            feedback.style.display = 'block';
+            
+            let feedbackHTML = `
+                <h3>${choice.correct ? '✅ Correct!' : '❌ Incorrect'}</h3>
+                <p>${choice.correct ? scenario.feedback.correct : scenario.feedback.incorrect}</p>
+            `;
+            
+            if (scenario.redFlags && scenario.redFlags.length > 0) {
+                feedbackHTML += `
+                    <div class="red-flags">
+                        <h4>🚩 Red Flags in This Scenario:</h4>
+                        ${scenario.redFlags.map(flag => `<div class="red-flag-item">${flag}</div>`).join('')}
+                    </div>
+                `;
+            }
+            
+            feedbackHTML += `
+                <div style="margin-top: 1rem;">
+                    <button class="btn" onclick="returnToMenu()">Continue Training</button>
+                </div>
+            `;
+            
+            feedback.innerHTML = feedbackHTML;
+            
+            // Scroll to feedback
+            feedback.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Return to main menu
+        function returnToMenu() {
+            document.getElementById('training-interface').classList.remove('active');
+            document.getElementById('main-menu').style.display = 'block';
+            document.getElementById('feedback').style.display = 'none';
+            updateScenarioGrid();
+        }
+
+        // Update score display
+        function updateScoreDisplay() {
+            document.getElementById('total-score').textContent = totalScore;
+            
+            // Calculate progress based on completed scenarios
+            const totalScenarios = Object.values(scenarios).flat().length;
+            const progress = (completedScenarios.length / totalScenarios) * 100;
+            document.getElementById('overall-progress').style.width = progress + '%';
+        }
+
+        // Save game state to localStorage
+        function saveGameState() {
+            const gameState = {
+                currentLevel,
+                totalScore,
+                completedScenarios
+            };
+            localStorage.setItem('seTrainerState', JSON.stringify(gameState));
+        }
+
+        // Load game state from localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('seTrainerState');
+            if (saved) {
+                const gameState = JSON.parse(saved);
+                currentLevel = gameState.currentLevel || 'beginner';
+                totalScore = gameState.totalScore || 0;
+                completedScenarios = gameState.completedScenarios || [];
+                
+                // Select the current difficulty level
+                const levelCard = document.querySelector(`[data-level="${currentLevel}"]`);
+                if (levelCard) {
+                    levelCard.classList.add('selected');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
